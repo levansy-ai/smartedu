@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Học Toán Trực Tuyến - MathEdu{% endblock %}
+
+{% block content %}
+<section class="hero-section mb-5">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">Học Toán Thông Minh - Tương Lai Tươi Sáng</h1>
+        <p class="lead mb-4">Nền tảng học toán trực tuyến hàng đầu Việt Nam với hơn 10.000 bài học và bài tập</p>
+        <div class="d-flex justify-content-center gap-3">
+            {% if user.is_authenticated %}
+            <a href="{% url 'lessons_list' %}" class="btn btn-primary btn-lg">Học ngay</a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-lg">Bảng điều khiển</a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Đăng ký ngay</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">Đăng nhập</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Tại sao chọn MathEdu?</h2>
+        <p class="text-muted">Hàng ngàn học viên đã thành công với MathEdu</p>
+    </div>
+    
+    <div class="row g-4">
+        {% for feature in features %}
+        <div class="col-md-4">
+            <div class="card h-100 feature-card shadow">
+                <div class="card-body text-center p-4">
+                    <div class="bg-primary text-white rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px;">
+                        <i class="{{ feature.icon }} fa-2x"></i>
+                    </div>
+                    <h4 class="card-title">{{ feature.title }}</h4>
+                    <p class="card-text">{{ feature.description }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Chương trình học theo khối lớp</h2>
+        <p class="text-muted">Từ lớp 1 đến lớp 12 - Phù hợp với mọi trình độ</p>
+    </div>
+    
+    <div class="row g-4">
+        {% for grade in grades %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow">
+                <div class="card-header text-white py-3 {{ grade.color_class }}">
+                    <h4 class="mb-0">{{ grade.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ grade.description }}</p>
+                    <ul>
+                        <li>Lớp {{ grade.min_level }} - {{ grade.max_level }}</li>
+                        <li>Hàng trăm bài học</li>
+                        <li>Hàng ngàn bài tập</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'lessons_list' %}" class="btn btn-outline-primary">Xem bài học</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Môn học chính</h2>
+        <p class="text-muted">Toàn diện kiến thức toán học từ cơ bản đến nâng cao</p>
+    </div>
+    
+    <div class="row g-4">
+        {% for subject in subjects %}
+        <div class="col-md-3">
+            <div class="card h-100 shadow">
+                <div class="card-header text-white py-3 {{ subject.color_class }}">
+                    <h4 class="mb-0">{{ subject.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <p>{{ subject.description|truncatechars:100 }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'lessons_list' %}" class="btn btn-sm btn-outline-primary">Xem bài học</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Thời khóa biểu{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fa-solid fa-calendar-days me-2"></i> Thời khóa biểu</h2>
+    <div>
+        <a href="{% url 'schedule_export_ics' %}" class="btn btn-success me-2">
+            <i class="fa-solid fa-file-export me-1"></i> Xuất ra lịch
+        </a>
+        <a href="{% url 'schedule_create' %}" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-1"></i> Thêm môn học
+        </a>
+    </div>
+</div>
+
+<!-- Bộ lọc -->
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="day" class="form-select">
+            <option value="">-- Lọc theo Thứ --</option>
+            {% for value, label in day_choices %}
+                <option value="{{ value }}" {% if request.GET.day == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="grade" class="form-select">
+            <option value="">-- Lọc theo Lớp --</option>
+            {% for value, label in grade_choices %}
+                <option value="{{ value }}" {% if request.GET.grade == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="subject" class="form-select">
+            <option value="">-- Lọc theo Môn học --</option>
+            {% for value, label in subject_choices %}
+                <option value="{{ value }}" {% if request.GET.subject == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3 d-flex">
+        <button type="submit" class="btn btn-outline-primary me-2">
+            <i class="fa-solid fa-filter me-1"></i> Lọc
+        </button>
+        <a href="{% url 'schedule_list' %}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-rotate-left me-1"></i> Reset
+        </a>
+    </div>
+</form>
+
+{% if schedules %}
+<table class="table table-bordered table-striped schedule-table">
+    <thead>
+        <tr>
+            <th>Thứ</th>
+            <th>Môn học</th>
+            <th>Lớp</th>
+            <th>Giờ bắt đầu</th>
+            <th>Giờ kết thúc</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for schedule in schedules %}
+        <tr>
+            <td>{{ schedule.get_day_of_week_display }}</td>
+            <td>{{ schedule.get_subject_display }}</td>
+            <td>{{ schedule.get_grade_display }}</td>
+            <td>{{ schedule.start_time }}</td>
+            <td>{{ schedule.end_time }}</td>
+            <td>
+                <a href="{% url 'schedule_update' schedule.id %}" class="btn btn-sm btn-warning">
+                    <i class="fa-solid fa-pen"></i>
+                </a>
+                <a href="{% url 'schedule_delete' schedule.id %}" class="btn btn-sm btn-danger">
+                    <i class="fa-solid fa-trash"></i>
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">
+    <i class="fa-solid fa-circle-info me-1"></i> Không tìm thấy thời khóa biểu phù hợp.
+</div>
+{% endif %}
+{% endblock %}

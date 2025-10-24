@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Xóa bài học{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="alert alert-danger">
+        <h4>Bạn có chắc muốn xóa bài học <strong>{{ lesson.title }}</strong>?</h4>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">🗑 Xóa</button>
+        <a href="{% url 'lessons_list' %}" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>
+{% endblock %}

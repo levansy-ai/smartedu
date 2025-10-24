@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Poppins', sans-serif; background-color: #f9fbff; }
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, rgba(72,149,239,0.85), rgba(155,89,182,0.85)),
+                url('https://source.unsplash.com/1920x1080/?students,school') center/cover no-repeat;
+    color: white; padding: 100px 20px; text-align: center; border-radius: 0 0 40px 40px;
+}
+.hero-section h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; }
+.hero-section p { font-size: 1.1rem; opacity: 0.9; }
+
+/* Feature Cards */
+.feature-card { border: none; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); transition: 0.3s; background: white; }
+.feature-card:hover { transform: translateY(-8px) scale(1.02); }
+.icon-box { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 2rem; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.15);}
+.icon-math { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+.icon-schedule { background: linear-gradient(135deg, #ff6a88, #ff99ac); }
+.icon-progress { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+/* Lesson & Schedule Cards */
+.lesson-card, .schedule-card { border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: 0.3s; background: white; }
+.lesson-card:hover, .schedule-card:hover { transform: translateY(-5px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+
+/* Buttons */
+.btn-primary { background: linear-gradient(135deg, #4facfe, #00f2fe); border: none; }
+.btn-primary:hover { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+.btn-warning { background: linear-gradient(135deg, #ff9966, #ff5e62); border: none; color: white; }
+.btn-warning:hover { background: linear-gradient(135deg, #ff5e62, #ff2a2a); }
+.btn-success { background: linear-gradient(135deg, #43e97b, #38f9d7); border: none; color: white; }
+.btn-success:hover { background: linear-gradient(135deg, #00c9ff, #92fe9d); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1>Chào mừng đến với <span class="text-warning">SmartEdu</span></h1>
+        <p>Nền tảng học tập trực tuyến hiện đại – dễ hiểu, trực quan và hiệu quả.</p>
+        <a href="{% url 'lesson_list' %}" class="btn btn-lg btn-warning mt-4">
+            <i class="fa-solid fa-book-open me-2"></i>Bắt đầu học ngay
+        </a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Vì sao chọn SmartEdu?</h2>
+            <p class="text-muted">Học sinh từ lớp 1 đến lớp 12 đều có thể tiếp cận dễ dàng.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card p-4 text-center">
+                    <div class="icon-box icon-math"><i class="fa-solid fa-calculator"></i></div>
+                    <h5 class="fw-bold">Bài học phong phú</h5>
+                    <p class="text-muted">Kho bài giảng từ cơ bản đến nâng cao, cập nhật theo chương trình mới nhất.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card p-4 text-center">
+                    <div class="icon-box icon-schedule"><i class="fa-solid fa-calendar-days"></i></div>
+                    <h5 class="fw-bold">Thời khóa biểu thông minh</h5>
+                    <p class="text-muted">Quản lý lịch học, đồng bộ với Google Calendar và Outlook dễ dàng.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card p-4 text-center">
+                    <div class="icon-box icon-progress"><i class="fa-solid fa-chart-line"></i></div>
+                    <h5 class="fw-bold">Theo dõi tiến độ</h5>
+                    <p class="text-muted">Biểu đồ trực quan giúp học sinh theo dõi tiến bộ từng ngày.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Lessons -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Bài học trong ngày</h2>
+            <p class="text-muted">Một số bài giảng trong ngày dành cho bạn.</p>
+        </div>
+        <div class="row g-4">
+            {% if lessons %}
+                {% for lesson in lessons %}
+                <div class="col-md-4">
+                    <div class="card lesson-card p-3">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">{{ lesson.title|default:"Không có tiêu đề" }}</h5>
+                            <p class="card-text text-muted">{{ lesson.content|truncatechars:100|default:"Không có nội dung" }}</p>
+                            <a href="{% url 'lesson_detail' lesson.id %}" class="btn btn-sm btn-primary">
+                                <i class="fa-solid fa-arrow-right me-1"></i>Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-center text-muted">Chưa có bài học nổi bật nào.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming Schedule -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Thời khóa biểu sắp tới</h2>
+            <p class="text-muted">Các buổi học trong tuần này</p>
+        </div>
+        <div class="row g-3">
+            {% if upcoming_schedules %}
+                {% for schedule in upcoming_schedules %}
+                <div class="col-md-6">
+                  <div class="card schedule-card p-3">
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <h6 class="fw-bold mb-1">{{ schedule.get_subject_display|default:"(Chưa có môn)" }}</h6>
+                        <small class="text-muted">
+                          {{ schedule.get_day_of_week_display|default:"(Chưa có ngày)" }}
+                          ({{ schedule.start_time|default:"--:--" }} - {{ schedule.end_time|default:"--:--" }})
+                        </small>
+                      </div>
+                      <span class="badge bg-info">{{ schedule.get_grade_display|default:"(Chưa có lớp)" }}</span>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-center text-muted">Không có lịch học nào trong tuần này.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-light">
+    <div class="container text-center">
+        <h3 class="fw-bold mb-3">Sẵn sàng chinh phục kiến thức?</h3>
+        <p class="mb-4 text-muted">Đăng ký tài khoản ngay hôm nay để bắt đầu hành trình học tập thông minh.</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-user-plus me-2"></i>Đăng ký miễn phí
+        </a>
+        {% else %}
+        <a href="{% url 'dashboard' %}" class="btn btn-success btn-lg">
+            <i class="fa-solid fa-chart-pie me-2"></i>Vào bảng điều khiển
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

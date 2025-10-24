@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Nộp bài{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <h2 class="mb-4">{{ title|default:"➕ Nộp bài" }}</h2>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">📤 Nộp</button>
+    <a href="{% url 'submission_list' %}" class="btn btn-secondary">⬅ Quay lại</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{% if lesson %}Chỉnh sửa{% else %}Thêm{% endif %} bài học{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="mb-4">{% if lesson %}Chỉnh sửa{% else %}Thêm{% endif %} bài học</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">💾 Lưu</button>
+        <a href="{% url 'lessons_list' %}" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>
+{% endblock %}

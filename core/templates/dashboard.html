@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Trang chủ - SMART SCHOOL{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Xin chào, {{ user.full_name|default:user.username }} 👋</h2>
+
+    <div class="row mt-4">
+        <!-- Cột bài học gợi ý -->
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">Bài học mới nhất</div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        {% for lesson in lessons %}
+                        <li class="list-group-item">
+                            <a href="{% url 'lesson_detail' lesson.id %}">
+                                {{ lesson.title }} ({{ lesson.get_subject_display }} - {{ lesson.get_grade_display }})
+                            </a>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-muted">Chưa có bài học nào</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột thời khóa biểu -->
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">⏰ Thời khóa biểu của bạn</div>
+                <div class="card-body">
+                    {% if timetable_by_day %}
+                        {% for day, schedules in timetable_by_day.items %}
+                            <h5 class="mt-3">{{ day }}</h5>
+                            <ul class="list-group mb-2">
+                                {% for s in schedules %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>{{ s.get_subject_display }} ({{ s.get_grade_display }})</span>
+                                    <span class="text-muted">{{ s.start_time }} - {{ s.end_time }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">Bạn chưa có thời khóa biểu nào.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

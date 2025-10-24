@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Thêm bài học{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4 text-center">Thêm bài học mới</h2>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_title" class="form-label">Tên bài học</label>
+                    {{ form.title }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_class_name" class="form-label">Lớp</label>
+                    {{ form.class_name }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_subject" class="form-label">Môn học</label>
+                    {{ form.subject }}
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'lessons_list' %}" class="btn btn-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-success">Thêm bài học</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

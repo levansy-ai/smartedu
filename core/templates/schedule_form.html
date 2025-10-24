@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{% if form.instance.pk %}✏️ Chỉnh sửa{% else %}➕ Thêm mới{% endif %} thời khóa biểu</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">💾 Lưu</button>
+        <a href="{% url 'schedule_list' %}" class="btn btn-secondary">↩️ Quay lại</a>
+    </form>
+</div>
+{% endblock %}

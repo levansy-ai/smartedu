@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>🗑️ Xóa thời khóa biểu</h2>
+    <p>Bạn có chắc chắn muốn xóa <strong>{{ schedule.subject.name }}</strong> - {{ schedule.get_day_of_week_display }} ({{ schedule.start_time }} - {{ schedule.end_time }}) không?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Xóa</button>
+        <a href="{% url 'schedule_list' %}" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>
+{% endblock %}

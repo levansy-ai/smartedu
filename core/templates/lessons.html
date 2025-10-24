@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Danh sách bài học{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4 text-center">Danh sách bài học</h2>
+
+    <!-- Bộ lọc tìm kiếm -->
+    <div class="row mb-3 g-2">
+    <div class="col-md-4">
+        <input type="text" id="searchInput" class="form-control" placeholder="Tìm theo tên bài học...">
+    </div>
+    <div class="col-md-3">
+        <select id="classFilter" class="form-select">
+            <option value="">Tất cả lớp</option>
+            {% for c in classes %}
+            <option value="{{ c|lower }}">{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select id="subjectFilter" class="form-select">
+            <option value="">Tất cả môn</option>
+            {% for s in subjects %}
+            <option value="{{ s|lower }}">{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2 d-flex justify-content-end">
+        <a href="{% url 'lesson_create' %}" class="btn btn-success w-100">Thêm bài học mới</a>
+    </div>
+</div>
+
+</div>
+
+</div>
+
+    <!-- Bảng danh sách bài học -->
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Tên bài học</th>
+                    <th scope="col">Cấp độ</th>
+                    <th scope="col">Ngày tạo</th>
+                    <th scope="col">Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="lessonTable">
+                {% for lesson in lessons %}
+                <tr>
+                    <th scope="row">{{ forloop.counter }}</th>
+                    <td>{{ lesson.title }}</td>
+                    <td>{{ lesson.level }}</td>
+                    <td>{{ lesson.created_at|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'lesson_detail' lesson.id %}" class="btn btn-primary btn-sm">Vào học</a>
+                        <a href="{% url 'lesson_edit' lesson.id %}" class="btn btn-warning btn-sm">Sửa</a>
+                        <a href="{% url 'lesson_create' %}" class="btn btn-success w-10">Thêm mới</a>
+                        <a href="{% url 'lesson_delete' lesson.id %}" class="btn btn-danger btn-sm">Xóa</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">Chưa có bài học nào.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Script lọc tìm kiếm -->
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll('#lessonTable tr');
+    rows.forEach(row => {
+        let title = row.cells[1].innerText.toLowerCase();
+        row.style.display = title.includes(filter) ? '' : 'none';
+    });
+});
+
+document.getElementById('levelFilter').addEventListener('change', function() {
+    let filter = this.value;
+    let rows = document.querySelectorAll('#lessonTable tr');
+    rows.forEach(row => {
+        let level = row.cells[2].innerText;
+        row.style.display = (filter === '' || level === filter) ? '' : 'none';
+    });
+});
+</script>
+
+<script>
+function filterTable() {
+    const searchValue = document.getElementById('searchInput').value.toLowerCase();
+    const classValue = document.getElementById('classFilter').value.toLowerCase();
+    const subjectValue = document.getElementById('subjectFilter').value.toLowerCase();
+
+    const rows = document.querySelectorAll('#lessonTable tbody tr');
+
+    rows.forEach(row => {
+        const title = row.cells[1].innerText.toLowerCase();
+        const className = row.cells[2].innerText.toLowerCase();
+        const subject = row.cells[3].innerText.toLowerCase();
+
+        const matchesSearch = title.includes(searchValue);
+        const matchesClass = !classValue || className === classValue;
+        const matchesSubject = !subjectValue || subject === subjectValue;
+
+        row.style.display = (matchesSearch && matchesClass && matchesSubject) ? '' : 'none';
+    });
+}
+
+// Gắn sự kiện
+document.getElementById('searchInput').addEventListener('keyup', filterTable);
+document.getElementById('classFilter').addEventListener('change', filterTable);
+document.getElementById('subjectFilter').addEventListener('change', filterTable);
+</script>
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Chi tiết kỳ thi{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2>{{ exam.title }}</h2>
+  {% if exam.description %}
+    <p>{{ exam.description }}</p>
+  {% endif %}
+
+  <p><strong>Bài học:</strong> {{ lesson.title }}</p>
+  <p><small>Tạo lúc: {{ exam.created_at|date:"d/m/Y H:i" }}</small></p>
+  <p><strong>Tổng điểm tối đa:</strong> {{ exam.total_points }}</p>
+
+  <a href="{% url 'exam_start' exam.id %}" class="btn btn-success mb-3">Bắt đầu làm bài</a>
+  <a href="{% url 'lesson_detail' lesson.id %}" class="btn btn-secondary">⬅ Quay lại bài học</a>
+
+  <h4>Kết quả của bạn</h4>
+  {% with submissions=exam.lesson.submissions.all %}
+    {% if submissions %}
+      <ul class="list-group">
+        {% for sub in submissions %}
+          {% if sub.user == request.user %}
+            <li class="list-group-item">
+              <strong>{{ sub.submitted_at|date:"d/m/Y H:i" }}</strong> - 
+              Điểm: {{ sub.score }}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Bạn chưa có kết quả nào.</p>
+    {% endif %}
+  {% endwith %}
+</div>
+{% endblock %}

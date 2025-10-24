@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Danh sách bài nộp{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <h2 class="mb-4">📥 Bài nộp của bạn</h2>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Bài học</th>
+          <th>File</th>
+          <th>Điểm</th>
+          <th>Ngày nộp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in submissions %}
+        <tr>
+          <td>{{ sub.lesson.title }}</td>
+          <td>
+            {% if sub.file %}
+              <a href="{{ sub.file.url }}" target="_blank">📄 Tải về</a>
+            {% else %}
+              <span class="text-muted">Không có file</span>
+            {% endif %}
+          </td>
+          <td>{{ sub.score|default:"-" }}</td>
+          <td>{{ sub.submitted_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted">Chưa có bài nộp nào.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

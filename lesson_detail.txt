@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Chi tiết bài học{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4 px-2">
+  <h2 class="text-center mb-4">{{ lesson.title }}</h2>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-4" id="lessonTab" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#desc">📝 Video bài giảng</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#theory">📖 Lý thuyết</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#practice">✍️ Bài tập</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#slide">🎞️ Slide</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#exams">📝 Exams</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#submissions">📤 Nộp bài</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#notes">🖊️ Ghi chú</button></li>
+  </ul>
+
+  <div class="tab-content" id="lessonTabContent">
+
+    <!-- Giới thiệu -->
+    <div class="tab-pane fade show active" id="desc">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          {% if lesson.description_html %}
+            <div class="lesson-description mb-4">{{ lesson.description_html|safe }}</div>
+          {% else %}
+            <p class="text-muted">Chưa có phần giới thiệu.</p>
+          {% endif %}
+
+          {% if lesson.video %}
+          <div class="mb-4 text-center">
+            <div class="ratio ratio-16x9">
+              <video controls class="w-100 h-100 rounded">
+                <source src="{{ lesson.video.url }}" type="video/mp4">
+                Trình duyệt không hỗ trợ video.
+              </video>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Lý thuyết -->
+    <div class="tab-pane fade" id="theory" role="tabpanel">
+      <div class="split-view">
+        <!-- Cột trái -->
+        <div class="split-left">
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              {% if lesson.theory_html %}
+                {{ lesson.theory_html|safe }}
+              {% else %}
+                <p class="text-muted">Chưa có nội dung lý thuyết.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <!-- Cột phải -->
+        <div class="split-right">
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <h5 class="mb-3">🎞️ Slide minh họa</h5>
+              {% for slide in lesson.slides.all %}
+                <div class="mb-4 text-center">
+                  <iframe src="https://www.geogebra.org/material/iframe/id/{{ slide.ggb_id }}/width/800/height/400/border/888888/rc/false/ai/false/smb/false"
+                          width="100%" height="400" allowfullscreen style="border:1px solid #ccc;">
+                  </iframe>
+                  {% if slide.caption %}
+                    <p class="mt-2 text-muted">{{ slide.caption }}</p>
+                  {% endif %}
+                </div>
+              {% empty %}
+                <p class="text-muted">Chưa có slide.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bài tập -->
+    <div class="tab-pane fade" id="practice">
+      <div class="split-view">
+        <!-- Cột trái -->
+        <div class="split-left">
+          <div class="accordion" id="exerciseAccordion">
+            {% for ex in lesson.exercises.all %}
+              <div class="accordion-item mb-2">
+                <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                  <button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.counter }}">
+                    Bài tập {{ forloop.counter }}
+                  </button>
+                </h2>
+                <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse">
+                  <div class="accordion-body">
+                    <div>{{ ex.question_html|safe }}</div>
+                    {% if ex.options %}
+                      <ul>{% for opt in ex.options %}<li>{{ opt }}</li>{% endfor %}</ul>
+                    {% endif %}
+                    <small class="text-muted">Điểm: {{ ex.points }}</small>
+                    {% if ex.solution_html %}
+                      <hr><div class="bg-light p-2 rounded">{{ ex.solution_html|safe }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% empty %}
+              <p class="text-muted">Chưa có bài tập.</p>
+            {% endfor %}
+          </div>
+        </div>
+        <!-- Cột phải -->
+        <div class="split-right">
+          {% for slide in lesson.slides.all %}
+                <div class="mb-4 text-center">
+                  <iframe src="https://www.geogebra.org/material/iframe/id/{{ slide.ggb_id }}/width/800/height/400/border/888888/rc/true/ai/true/smb/true"
+                          width="100%" height="400" allowfullscreen style="border:1px solid #ccc;">
+                  </iframe>
+                  {% if slide.caption %}
+                    <pre id="caption-{{ forloop.counter }}" style="background:#9c15eb; color:#f8f8f2; padding:10px; border-radius:6px; overflow-x:auto; font-size:14px;">
+                        <code>{{ slide.caption }}</code>
+                    </pre>
+                    {% endif %}
+                </div>
+              {% empty %}
+                <p class="text-muted">Chưa có slide.</p>
+              {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide -->
+    <div class="tab-pane fade" id="slide">
+      <div class="card shadow-sm"><div class="card-body text-center">
+        {% for slide in lesson.slides.all %}
+          <iframe src="https://www.geogebra.org/material/iframe/id/{{ slide.ggb_id }}/width/800/height/600" 
+                  width="800" height="600" style="border:1px solid #ccc;" allowfullscreen></iframe>
+          {% if slide.caption %}<p class="mt-2 text-muted">{{ slide.caption }}</p>{% endif %}
+        {% empty %}
+          <p class="text-muted">Chưa có slide.</p>
+        {% endfor %}
+      </div></div>
+    </div>
+
+    <!-- Exams -->
+    <div class="tab-pane fade" id="exams">
+      <div class="card shadow-sm"><div class="card-body">
+        {% for exam in lesson.exams.all %}
+          <div class="list-group mb-2">
+            <div class="list-group-item">
+              <h5>{{ exam.title }}</h5>
+              <p>{{ exam.description }}</p>
+              <small class="text-muted">{{ exam.created_at|date:"d/m/Y H:i" }}</small>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted">Chưa có kỳ thi nào.</p>
+        {% endfor %}
+      </div></div>
+    </div>
+
+    <!-- Submissions -->
+    <div class="tab-pane fade" id="submissions">
+      <h5>Nộp bài</h5>
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ submission_form.as_p }}
+        <button class="btn btn-success">Nộp bài</button>
+      </form>
+      <hr>
+      {% for sub in user_submissions %}
+        <div class="border p-2 mb-2">
+          <strong>{{ sub.submitted_at|date:"d/m/Y H:i" }}</strong>
+          {% if sub.file %}<a href="{{ sub.file.url }}" target="_blank">📂 File</a>{% endif %}
+          {% if sub.score %}<span class="badge bg-info">Điểm: {{ sub.score }}</span>{% endif %}
+        </div>
+      {% empty %}
+        <p>Bạn chưa nộp bài nào.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Notes -->
+    <div class="tab-pane fade" id="notes">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>🖊️ Ghi chú cá nhân</h5>
+          <form method="post">
+            {% csrf_token %}
+            {{ note_form.as_p }}
+            <button type="submit" name="save_note" class="btn btn-success">💾 Lưu ghi chú</button>
+          </form>
+          {% if note and note.updated_at %}
+            <p class="mt-3 text-muted"><i>Cập nhật lần cuối: {{ note.updated_at|date:"d/m/Y H:i" }}</i></p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="mt-4 d-flex justify-content-between">
+    <a href="{% url 'lesson_list' %}" class="btn btn-secondary">⬅ Quay lại</a>
+    <a href="{% url 'lesson_edit' lesson.id %}" class="btn btn-primary">✏️ Chỉnh sửa</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.split-view {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  height: calc(100vh - 250px);
+}
+.split-left, .split-right {
+  overflow-y: auto;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
+
+/* Scrollbar đẹp */
+.split-left::-webkit-scrollbar,
+.split-right::-webkit-scrollbar {
+  width: 8px;
+}
+.split-left::-webkit-scrollbar-thumb,
+.split-right::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  border-radius: 10px;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+{% endblock %}

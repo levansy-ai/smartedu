@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Thêm bài thi{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <h2 class="mb-4">{{ title }}</h2>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">💾 Lưu</button>
+    <a href="{% url 'exam_list' %}" class="btn btn-secondary">⬅ Quay lại</a>
+  </form>
+</div>
+{% endblock %}
